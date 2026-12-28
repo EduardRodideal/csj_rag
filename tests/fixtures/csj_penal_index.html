@@ -1,0 +1,114 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+    <head>
+        <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+        <title>Hotărîrile Colegiului Penal al Curţii Supreme de Justiţie</title>
+        <link rel="stylesheet" type="text/css" media="screen" href="javascript/jqGrid_4.4.0/css/csj-theme/jquery-ui-1.10.2.custom.css" />
+        <link rel="stylesheet" type="text/css" media="screen" href="javascript/jqGrid_4.4.0/css/ui.jqgrid.css" />
+        <link href='http://fonts.googleapis.com/css?family=Libre+Baskerville' rel='stylesheet' type='text/css'>
+        <link rel="shortcut icon" href="http://despre.csj.md/images/headers/favicon.ico" />
+
+        <style type="text/css">
+        html, body {
+            margin: 0;
+            padding: 0;
+            font-size: 75%;
+        }
+        </style>
+
+        <script type="text/javascript" src="javascript/jquery.js"></script>
+        <script type="text/javascript" src="javascript/jquery-ui-1.10.2.custom/js/jquery-ui-1.10.2.custom.min.js"></script>
+        <script type="text/javascript" src="javascript/jqGrid_4.4.0/js/i18n/grid.locale-ro.js"></script>
+        <script type="text/javascript" src="javascript/jqGrid_4.4.0/js/jquery.jqGrid.src.js"></script>
+        <script type="text/javascript" src ="juris_scr/google_analitics.js"></script>
+        <script type="text/javascript">
+            $(document).ready(function() {
+             $("body").bind("keypress", function(event) {
+                    // Restrict the following symbols 34 = '"', 37 = '%', 39 = ''', 61 = '=', http://www.asciitable.com/
+                    arr = [33, 34, 35, 37, 39, 61, 63, 42, 123, 124, 125, 126, 94, 93, 96, 91, 62, 127];
+                    var charCode = event.which;
+
+                    if ($.inArray(charCode, arr) >= 0) {
+                        event.preventDefault();
+
+                        return false;
+                    };
+                });
+                var lastsel3;
+                $(function(){
+                    $("#list").jqGrid({
+                        url:'col_penal_grid.php',
+                        datatype: 'json',
+                        ajaxGridOptions: { contentType: 'application/x-www-form-urlencoded; charset=utf-8' },
+                        mtype: 'POST',
+                        colNames:['VEZI', 'Numărul dosarului','Data pronunţării', 'Părţile dosarului', 'Infracţiunea','Problema de drept', 'Procedura'],
+                        colModel :[
+                            {name:'VEZI', index:'VEZI', width: 75, align:"center", sortable:false, editable:false, search: false},
+                            {name:'nr_dosar', index:'nr_dosar', width: 125, sortable:true, editable:false},
+                            {name:'data_pronuntare', index:'data_pronuntare', width: 125, sortable:true, editable:false,
+                                searchoptions: {
+                                    dataInit: function (elem) {
+                                        $(elem).datepicker({ dateFormat:"yy-mm-dd", changeMonth: true,
+                           changeYear: true }).change(function() {
+                                            $("#list")[0].triggerToolbar();
+                                        });
+                                    }
+                                }
+                            },
+                            {name:'partea_dosar', index:'partea_dosar', width: 250, sortable:true, editable:false},
+                            {name:'infractiunea_crime', index:'infractiunea_crime', width: 150, sortable:true, editable:false},
+                            {name:'art_cp_cpp', index:'art_cp_cpp', width: 150, editable:false, sortable:true, editoptions:{size:10}},
+                            {name:'procedura_examinare', index:'procedura_examinare', width: 140, editable:true, editoptions:{size:25}}
+                            
+                                                    ],
+                        pager: '#pager',
+                        multiselect: false,
+                        shrinkToFit:true,
+                        width:1100,
+                        height:550,
+                        rowNum:50,
+                        loadonce:false,
+                        rowList:[50,100,300,500],
+                        rownumbers: true,
+                        sortname: 'data_pronuntare',
+                        sortorder: 'desc',
+                        viewrecords: true,
+                        gridview: true,
+                        grouping:true,
+                        groupingView : {groupField : ['data_pronuntare'], groupColumnShow : [true], groupCollapse : false, groupOrder: ['desc'],groupText : ['<b>{0} - {1} Dosar(e)</b>']},
+                        ignoreCase:true,
+                        caption: 'Baza de date a hotărârilor Curţii Supreme de Justiţie',
+                        loadComplete: function() {
+                            var ids = jQuery("#list").getDataIDs();
+                            for(var i=0;i<ids.length;i++) {
+                                var cl = ids[i];
+                                vezi = "<a href='search_col_penal.php?id="+cl+"' target='_blank'>VEZI</a>";
+                                jQuery("#list").setRowData(cl,{VEZI:vezi})
+                            }
+                        }
+                                             });
+
+                    $("#list").jqGrid(
+                        'navGrid', '#pager',
+                        {edit: false, add: false, del: false, search: false}//options
+
+                    ).jqGrid('filterToolbar', {stringResult:true, searchOnEnter : true,  defaultSearch: "cn"});
+
+                }); // End of $(function(){
+            }); // End of  $(document).ready(function() {
+        </script>
+    </head>
+    <body bgcolor="#9c2426">
+    <font color="white"; font size="3"><h1 style="strong; text-align:center; size=35; font-family:'Libre Baskerville', serif;">Baza de date a hotărârilor</br> Colegiului Penal al Curţii Supreme de Justiţie </h1></font>
+       <div id="grid1container" style="width: 100%; text-align:center;">
+            <table id="list">
+                <tr>
+                    <td>
+                    </td>
+                </tr>
+            </table>
+            <div id="pager">
+            </div>
+        </body>
+</html>
+
